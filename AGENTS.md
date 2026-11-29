@@ -1,40 +1,20 @@
 # AGENTS.md
 
-Context and rules for AI agents working in this repository. Humans should start with `README.md`.
+`mlops-coding-skills` packages the [MLOps Coding Course](https://mlops-coding-course.fmind.dev) methodology as seven reusable [Agent Skills](https://agentskills.io/home) verified against [mlops-python-package](https://github.com/fmind/mlops-python-package).
 
-## Project overview
+## Principles
 
-- **Name**: mlops-coding-skills — a collection of Anthropic-style [Agent Skills](https://agentskills.io/home) for MLOps.
-- **Purpose**: package the methodology of the [MLOps Coding Course](https://mlops-coding-course.fmind.dev) as reusable skills that AI coding assistants (Antigravity, Gemini CLI, GitHub Copilot, Claude Code) can load on demand.
-- **Content**: each `mlops-*/` folder holds one `SKILL.md` (YAML frontmatter + Markdown instructions). There is no application code to build and no test suite to run.
-- **Reference**: the skills describe the stack implemented in [mlops-python-package](https://github.com/fmind/mlops-python-package) — Python 3.14, `uv`, `mise`, Ruff, `ty`, `pytest`, MLflow 3 on a SQL tracking store (`sqlite:///mlflow.db`, not the deprecated file store). Verify an instruction against that package before writing it.
+- **One skill per chapter, grounded in reference code**: Keep each `mlops-*/SKILL.md` scoped to one course chapter (cross-referencing rather than duplicating) and verify every command against `mlops-python-package` before documenting it.
+- **Strict Agent Skills frontmatter**: Match `name` (`^[a-z0-9-]+$`) to the folder name, keep `description` (`<capability>. Use when <trigger>.`) `<= 240` chars, and include `license: MIT` plus `metadata` (`author`, `source`, `created`, `updated`). Both offline `check:frontmatter` and `check:skills` (`gh skill publish --dry-run .`) must pass.
+- **Consistent Markdown**: Use `1.` ordered lists and let `dprint` format all config and Markdown (`textWrap: never`).
 
-## Setup & core commands
+## Commands
 
-All work goes through `mise` (see `mise.toml`); git hooks (`lefthook.yml`) and CI call the same tasks.
+- **Install**: `mise install && mise run install`
+- **Format**: `mise run format` (`dprint`)
+- **Full gate**: `mise run all` (format and check: `dprint`, workflows, `gitleaks`, `trivy`, `check:frontmatter`, `check:skills`; list all via `mise tasks`).
 
-- Everything: `mise run all` — format, then check. This is the gate; CI runs this exact task and nothing else.
-- Install: `mise install` installs the pinned tools; `mise run install` installs the git hooks (`lefthook`).
-- Format: `mise run format` — `dprint` formats JSON, Markdown, TOML, and YAML, including the seven `SKILL.md` deliverables.
-- Check: `mise run check` — `dprint check` (format), `actionlint` + `zizmor` (workflows), `gitleaks` (secrets in the last 100 commits), `trivy` (secrets and license scan; this repository has no runtime manifests or deployment files), `check:frontmatter` (name equals folder), and `gh skill publish --dry-run` (Agent Skills specification).
-- Tools are pinned in `mise.toml` and locked in `mise.lock`; run `mise lock` after changing a version.
+## Layout
 
-## Definition of done
-
-A change is complete only when, locally, `mise run all` passes with no findings and the seven `SKILL.md` files still describe commands that exist in the reference package. Fix root causes — never weaken an assertion, exclude a file, or skip a check to force a green result.
-
-## Conventions & idioms
-
-- **SKILL.md frontmatter**: `name` must match `^[a-z0-9-]+$` and equal the folder name (e.g. `mlops-validation`); `description` states the capability then the trigger (`<capability>. Use when <trigger>.`) in 240 characters or fewer, because hosts route on name and description alone; `license: MIT` and a `metadata` block (`author`, `source`, `created`, `updated`) complete it. `check:frontmatter` enforces matching names; `check:skills` validates the upstream specification. Description length, MIT licensing, and metadata are repository authoring conventions reviewed separately.
-- **Two skill checks on purpose**: `check:frontmatter` is the offline floor (no network, no `gh`, names the offending file); `check:skills` is the real publishing gate (`gh skill publish --dry-run .`), which also rejects leaked install metadata but only warns about a missing `license`.
-- **One skill, one chapter**: keep each `SKILL.md` scoped to a single course chapter; cross-reference rather than duplicate.
-- **Ordered lists**: write every ordered-list marker as `1.` so renumbering is automatic.
-- **Formatting**: `dprint` is authoritative for config and Markdown, `SKILL.md` files included; do not hand-wrap Markdown (`textWrap: never`).
-- **Commits**: Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`); no attribution in commit messages. Releases use `git-cliff` (`cliff.toml`) with `vX.Y.Z` tags.
-
-## Repository layout
-
-- `mlops-<topic>/SKILL.md` — one skill per course chapter: `initialization`, `prototyping`, `industrialization`, `validation`, `automation`, `collaboration`, `observability`.
-- `mise.toml` / `mise.lock` — task vocabulary and pinned, locked tools; `lefthook.yml` — git hooks; `dprint.jsonc` — formatter config; `trivy.yaml` — scanner policy; `cliff.toml` — changelog config.
-- `.github/` — `workflows/` (`ci.yml` runs `mise run all`, `security.yml` rescans the full history weekly), `dependabot.yml`, issue and pull-request templates.
-- `README.md` (humans) and `AGENTS.md` (agents); `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `LICENSE` — governance.
+- **`mlops-*/SKILL.md`**: Seven course skills (`initialization`, `prototyping`, `industrialization`, `validation`, `automation`, `collaboration`, `observability`).
+- **Tooling & docs**: `mise.toml`, `lefthook.yml`, `dprint.jsonc`, `trivy.yaml`, `cliff.toml`, and [README.md](README.md); community, conduct, PR template, and security defaults inherit from `fmind/.github`.
